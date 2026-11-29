@@ -7,9 +7,19 @@ on:
     - cron: '0 8 * * *'
     - cron: '30 14 * * *'
   workflow_dispatch: # Actions 画面から手動でも実行できる
+    inputs:
+      mode:
+        description: 'update = 差し替える / check = 全回の録画を探して表示するだけ'
+        type: choice
+        options: [update, check]
+        default: update
 
 permissions:
   contents: write
+
+concurrency:
+  group: update-archives
+  cancel-in-progress: false
 
 jobs:
   update:
@@ -22,11 +32,14 @@ jobs:
       - name: 終わった回をアーカイブURLに差し替え
         env:
           VIMEO_TOKEN: ${{ secrets.VIMEO_TOKEN }}
-        run: node scripts/update-archives.mjs
+        run: node scripts/update-archives.mjs ${{ inputs.mode == 'check' && '--check' || '' }}
       - name: 変更があれば反映
+        # 一部の回で失敗しても、差し替えできた分は反映する
+        if: always() && inputs.mode != 'check'
         run: |
           if git diff --quiet; then echo "変更なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -am "アーカイブURLを自動更新"
+          git pull --rebase
           git push
