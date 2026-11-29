@@ -152,7 +152,7 @@ footer{color:var(--muted);font-size:12px}
     <div id="list" class="list"></div>
   </section>
 
-  <footer>YouTube Studio・Vimeo の予約情報とアーカイブ（11/29 時点）をもとに作成。</footer>
+  <footer>YouTube Studio・Vimeo の予約情報とアーカイブ（Vimeoは11/29 時点）をもとに作成。</footer>
 </div>
 
 <script>
@@ -186,8 +186,8 @@ const events=[
   {d:22,time:"9:00",name:"姿勢矯正ヨガ",pf:"vm",url:"https://vimeo.com/1246559233/bffc555ec7"},
   {d:23,time:"21:00",name:"おやすみヨガ",desc:"呼吸を深め、血流を良くして、ぐっすり眠れる状態へ",url:"https://www.youtube.com/live/lbfpCY5eUe4"},
   {d:24,time:"10:00",name:"脱力系顔ヨガ® みさお",url:"https://www.youtube.com/live/FW1zOl_ey3I"},
-  {d:25,time:"14:00",name:"首肩ストレッチ",pf:"vm",url:"https://vimeo.com/event/6323589/embed/aaa54bb4b7"},
-  {d:26,time:"9:00",name:"季節のヨガ",pf:"vm",url:"https://vimeo.com/event/6353754/embed/d31f822c89"},
+  {d:25,time:"14:00",name:"首肩ストレッチ",pf:"vm",url:"https://vimeo.com/1241942438/d3c70debc8"},
+  {d:26,time:"9:00",name:"季節のヨガ",pf:"vm",url:"https://vimeo.com/1246559618/7784814367"},
   {d:27,time:"21:00",name:"安眠ヨガ",url:"https://www.youtube.com/live/hr8TMlf19EM"},
   {d:28,time:"21:00",name:"ピラティス ヨガ えりこ",url:"https://www.youtube.com/live/hGoe6uAI38Y"},
   {d:29,time:"9:00",name:"姿勢矯正ヨガ",pf:"vm",url:"https://vimeo.com/1246559480/6970b57985"},
@@ -201,6 +201,7 @@ const first=new Date(2026,10,1).getDay(), days=30;
 const now=new Date();
 const isPast=e=>{const [h,m]=e.time.split(':').map(Number);return new Date(2026,10,e.d,h,m+90)<now};
 const todayD=(now.getFullYear()===2026&&now.getMonth()===10)?now.getDate():-1;
+const link=e=>(isPast(e)&&e.arc)?e.arc:e.url;
 const arcTag='<span class="arc">アーカイブ</span>';
 const offTag='<span class="off">休講</span>';
 const grid=document.getElementById('grid');
@@ -215,7 +216,7 @@ for(let i=0;i<total;i++){
   events.filter(e=>e.d===d).forEach(e=>{
     const past=isPast(e)&&!e.off;
     const ev=document.createElement('a');
-    ev.href=e.url; ev.target='_blank'; ev.rel='noopener';
+    ev.href=link(e); ev.target='_blank'; ev.rel='noopener';
     ev.className='ev '+slot(e.time)+(e.flag?' flag':'')+(past?' past':'');
     ev.innerHTML=`<span class="row"><span class="t">${e.time}</span>${pfLabel(e.pf)}${past?arcTag:''}</span><span class="name">${e.name}</span>${e.off?offTag:''}`;
     c.appendChild(ev);
@@ -230,7 +231,7 @@ events.forEach(e=>{
   el.className='item '+slot(e.time);
   const where=e.pf==='vm'?'Vimeo':'YouTube';
   el.innerHTML=`<div class="date"><b>11/${e.d}</b><small>${w}${holidays[e.d]?'・祝':''}</small><span class="tm">${e.time}</span></div>
-  <div class="info"><span class="tags">${pfLabel(e.pf)}${past?arcTag:''}</span><strong>${e.name}${e.off?' '+offTag:''}</strong>${e.desc?`<p>${e.desc}</p>`:''}${e.off?'':`<a class="watch" href="${e.url}" target="_blank" rel="noopener">${past?where+'でアーカイブを見る':where+'で見る'} →</a>`}${e.flag?`<span class="chip">要確認：${e.flag}</span>`:''}</div>`;
+  <div class="info"><span class="tags">${pfLabel(e.pf)}${past?arcTag:''}</span><strong>${e.name}${e.off?' '+offTag:''}</strong>${e.desc?`<p>${e.desc}</p>`:''}${e.off?'':`<a class="watch" href="${link(e)}" target="_blank" rel="noopener">${past?where+'でアーカイブを見る':where+'で見る'} →</a>`}${e.flag?`<span class="chip">要確認：${e.flag}</span>`:''}</div>`;
   list.appendChild(el);
 });
 </script>
